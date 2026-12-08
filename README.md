@@ -11,7 +11,9 @@ On macOS, run these commands from the project folder. The first build downloads 
 open "work/Floating Chat.app"
 ```
 
-Press **Option–Shift–Space** to hide or show the window. Hiding it keeps the current conversation and draft open. If the shortcut is taken, pick another under **Floating Chat → Global Shortcut** in the menu bar.
+Press **Option–Shift–Space** to show Floating Chat or bring keyboard focus back to it. Press the shortcut while Floating Chat has focus to hide it. Hiding it keeps the current conversation and draft open. If the shortcut is taken, pick another under **Floating Chat → Global Shortcut** in the menu bar.
+
+Use the **Floating Chat** menu bar item to reload the page or quit the app.
 
 The build also writes a ZIP to `outputs/`. After rebuilding, quit the running copy and reopen the app to load your changes.
 

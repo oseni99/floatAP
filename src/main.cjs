@@ -52,11 +52,6 @@ function showChat() {
 }
 
 function hideChat() {
-  // Hiding the active macOS app hands keyboard focus back to the system.
-  if (BrowserWindow.getFocusedWindow()) {
-    app.hide();
-    return;
-  }
   hiddenPopups = chat.getChildWindows().filter((popup) => popup.isVisible());
   for (const popup of hiddenPopups) popup.hide();
   chat.hide();
@@ -81,6 +76,7 @@ function updateTray() {
         })),
       },
       { type: "separator" },
+      { label: "Reload Page", click: () => chat.webContents.reload() },
       { label: "Quit Floating Chat", click: () => app.quit() },
     ]),
   );
@@ -88,7 +84,11 @@ function updateTray() {
 
 function registerShortcut(accelerator) {
   if (accelerator === shortcut) return true;
-  if (!globalShortcut.register(accelerator, toggleChat)) return false;
+  const registered = globalShortcut.register(accelerator, () => {
+    if (BrowserWindow.getFocusedWindow()) toggleChat();
+    else showChat();
+  });
+  if (!registered) return false;
   if (shortcut) globalShortcut.unregister(shortcut);
   shortcut = accelerator;
   return true;
@@ -246,6 +246,24 @@ async function start() {
   });
   chat.setWindowButtonVisibility(false);
   browserChrome(chat);
+  chat.webContents.on("before-input-event", (event, input) => {
+    if (input.type !== "keyDown" || input.alt || input.control === input.meta) return;
+    const contents = chat.webContents;
+    switch (input.code) {
+      case "Minus":
+        contents.setZoomLevel(contents.getZoomLevel() - 1);
+        break;
+      case "Equal":
+        contents.setZoomLevel(contents.getZoomLevel() + 1);
+        break;
+      case "Digit0":
+        contents.setZoomLevel(0);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  });
   chat.webContents.on("dom-ready", () => {
     chat.webContents
       .insertCSS(
@@ -300,7 +318,7 @@ async function start() {
     await dialog.showMessageBox(chat, {
       type: "warning",
       message: "ChatGPT could not load.",
-      detail: "Check your connection, then press Command–R to reload.",
+      detail: "Check your connection, then choose Reload Page from the Floating Chat menu bar item.",
     });
   });
   if (!registered) await explainConflict(label);
