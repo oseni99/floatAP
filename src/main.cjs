@@ -49,6 +49,18 @@ function showChat() {
   hiddenPopups = [];
   const popup = chat.getChildWindows().find((window) => window.isVisible());
   (popup ?? chat).focus();
+  if (popup) return;
+
+  chat.webContents.executeJavaScript(`
+    if (location.origin === ${JSON.stringify(new URL(home).origin)} &&
+        !document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]')) {
+      const composer = document.querySelector("#prompt-textarea");
+      if (composer?.matches('[contenteditable="true"], textarea:enabled') &&
+          composer !== document.activeElement) {
+        composer.focus({ preventScroll: true });
+      }
+    }
+  `).catch((error) => console.warn("Could not focus the chat composer:", error.message));
 }
 
 function hideChat() {
