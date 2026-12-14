@@ -135,7 +135,7 @@ async function explainConflict(label) {
       type: "warning",
       message: `${label} is unavailable`,
       detail:
-        "Another app or macOS may already use it. ChatGPT can use Option–Space. Choose a different shortcut or use the Floating Chat menu bar item.",
+        "Another app or macOS may already use it. ChatGPT can use Option–Space. Choose a different shortcut or use the fcht menu bar item.",
       buttons: [...choices.map(([name]) => name), "Cancel"],
       cancelId: choices.length,
       defaultId: 0,
@@ -310,7 +310,7 @@ async function start() {
   });
 
   tray = new Tray(nativeImage.createEmpty());
-  tray.setTitle("Floating Chat");
+  tray.setTitle("fcht");
   tray.setToolTip("Floating Chat");
   updateTray();
 
@@ -330,7 +330,7 @@ async function start() {
     await dialog.showMessageBox(chat, {
       type: "warning",
       message: "ChatGPT could not load.",
-      detail: "Check your connection, then choose Reload Page from the Floating Chat menu bar item.",
+      detail: "Check your connection, then choose Reload Page from the fcht menu bar item.",
     });
   });
   if (!registered) await explainConflict(label);
